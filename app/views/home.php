@@ -102,27 +102,53 @@ ob_start();
             </div>
         </div>
 
-        <div class="col-lg-9">
-            <div class="row" v-if="products.length > 0">
-                <div class="col-md-6 col-xl-4 mb-4" 
-                    v-for="product in products" :key="product.id">
-                    <div class="card h-100 shadow-sm border-0">
-                        <product-card :product="product"></product-card>
-                        <?php
-                        if (isset($_SESSION['user']) && $_SESSION['user']['role'] == 'client'): ?>
-                            <div class="card-footer bg-white border-0 pt-0">
-                                <button class="btn btn-warning btn-sm" @click="addToCart(product)" title="Adaugă în coș">
-                                    <i class="bi bi-cart-plus"></i>
-                                    Adaugă în coș
-                                </button>
-                            </div>
-                        <?php endif ?>
+        <div v-if="loading">
+            <h1> Loading cards ... </h1>
+        </div>
+        <div v-else>
+            <div class="col-lg-9">
+                <div class="row" v-if="products.length > 0">
+                    <div class="col-md-6 col-xl-4 mb-4" 
+                        v-for="product in products" :key="product.id">
+                        <div class="card h-100 shadow-sm border-0">
+                            <product-card :product="product"></product-card>
+                            <?php
+                            if (isset($_SESSION['user']) && $_SESSION['user']['role'] == 'client'): ?>
+                                <div class="card-footer bg-white border-0 pt-0">
+                                    <button class="btn btn-warning btn-sm" @click="addToCart(product)" title="Adaugă în coș">
+                                        <i class="bi bi-cart-plus"></i>
+                                        Adaugă în coș
+                                    </button>
+                                </div>
+                            <?php endif ?>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <div v-else class="text-center py-5 bg-light rounded-3">
-                <p class="text-muted mb-0">Nu există produse disponibile pentru categoria selectată.</p>
+                <!-- Paginație -->
+                <div v-if="totalPages > 1" class="d-flex justify-content-center align-items-center gap-2 mt-5">
+                    <button 
+                        class="btn btn-outline-primary btn-sm" 
+                        @click="goToPreviousPage"
+                        :disabled="currentPage === 1">
+                        ← Pagina anterioară
+                    </button>
+                    
+                    <span class="text-muted">
+                        Pagina {{ currentPage }} din {{ totalPages }}
+                    </span>
+
+                    <button 
+                        class="btn btn-outline-primary btn-sm"
+                        @click="goToNextPage"
+                        :disabled="currentPage === totalPages">
+                        Pagina următoare →
+                    </button>
+                </div>
+
+                <div v-else class="text-center py-5 bg-light rounded-3">
+                    <p class="text-muted mb-0">Nu există produse disponibile pentru categoria selectată.</p>
+                </div>
             </div>
         </div>
     </div>
@@ -155,14 +181,19 @@ ob_start();
             const min_price = ref(1);
             const max_price = ref(99999);
             const priceValidationMessage = ref('');
+            const loading = ref(true);
+            const currentPage = ref(1);
+            const totalPages = ref(0);
+            const perPage = ref(30);
+
             let priceDebounceTimer = null;
             let isAdjustingPrice = false;
 
             const showProducts = () => {
                 axios.get('<?= BASE_URL ?>api/products', {
                     params: {
-                        per_page: 30,
-                        page: 1,
+                        per_page: perPage.value,
+                        page: currentPage.value,
                         sort: 'price',
                         order: 'asc',
                         category_id: selectedCategory.value,
@@ -174,17 +205,41 @@ ob_start();
                 .then(response => {
                     products.value = response.data.products;
                     totalproducts.value = response.data.total_products;
+                    totalPages.value = response.data.total_pages;
+                    currentPage.value = response.data.current_page;
+                    loading.value = false;
                 })
                 .catch(error => {
                     console.error('API Error:', error);
+                    loading.value = false;
+
                 });
 
             }
 
             const onCategorySelected = (categoryid) => {
                 selectedCategory.value = categoryid;
+                currentPage.value = 1;
                 showProducts();
             };
+
+            const goToPreviousPage = () => {
+                if (currentPage.value > 1) {
+                    currentPage.value--;
+                    loading.value = true;
+                    showProducts();
+                    window.scrollTo(0, 0);
+                }
+            }
+
+            const goToNextPage = () => {
+                if (currentPage.value < totalPages.value) {
+                    currentPage.value++;
+                    loading.value = true;
+                    showProducts();
+                    window.scrollTo(0, 0);
+                }
+            }
 
             const showCategories = () => {
                 axios.get('<?= BASE_URL ?>api/categories', {
@@ -318,7 +373,13 @@ ob_start();
                 priceMinLimit,
                 priceMaxLimit,
                 priceValidationMessage,
-                onCategorySelected
+                onCategorySelected,
+                loading,
+                currentPage,
+                totalPages,
+                perPage,
+                goToPreviousPage,
+                goToNextPage
             }
         }
     })

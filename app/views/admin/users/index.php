@@ -40,86 +40,90 @@ ob_start();
    
 
 
+    <div v-if="loading">
+        <h1> Se incarca datele ... </h1>
+    </div>
+    <div v-else>
+        <table class="table table-striped table-hover table-bordered">
+            <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>
+                        Email 
+                    </th>
+                    <th>
+                        Rol
+                    </th>
+                    <th>
+                        Acțiuni
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="user in users" :key="user.id">
+                    <td>
+                        {{ user.id }}
+                    </td>
+                    <td>
+                        {{ user.email }}
+                    </td>
+                    <td>
+                        {{ user.role }}
+                    </td>
+                    <td>
+                        {{ user.actions }}
 
-    <table class="table table-striped table-hover table-bordered">
-        <thead class="table-light">
-            <tr>
-                <th>ID</th>
-                <th>
-                    Email 
-                </th>
-                <th>
-                    Rol
-                </th>
-                <th>
-                    Acțiuni
-                </th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr v-for="user in users" :key="user.id">
-                <td>
-                    {{ user.id }}
-                </td>
-                <td>
-                    {{ user.email }}
-                </td>
-                <td>
-                    {{ user.role }}
-                </td>
-                <td>
-                    {{ user.actions }}
+                        <button class="btn btn-warning btn-sm me-2"  data-bs-toggle="modal" data-bs-target="#editUserModal" @click="editUser(user)" title="Editează utilizatorul">
+                            <i class="bi bi-pencil"></i>
+                            Editează
+                        </button>
 
-                    <button class="btn btn-warning btn-sm me-2"  data-bs-toggle="modal" data-bs-target="#editUserModal" @click="editUser(user)" title="Editează utilizatorul">
-                        <i class="bi bi-pencil"></i>
-                        Editează
-                    </button>
+                        <button 
+                            @click="showUserDetails(user)" 
+                            class="btn btn-warning btn-sm me-2" 
+                            data-bs-toggle="modal" 
+                            data-bs-target="#userDetail" 
+                            title="Detalii utilizator"
+                        >
+                            <i class="bi bi-pencil"></i>
+                            Detalii utilizator
+                        </button>
 
-                    <button 
-                        @click="showUserDetails(user)" 
-                        class="btn btn-warning btn-sm me-2" 
-                        data-bs-toggle="modal" 
-                        data-bs-target="#userDetail" 
-                        title="Detalii utilizator"
-                    >
-                        <i class="bi bi-pencil"></i>
-                        Detalii utilizator
-                    </button>
+                        <button 
+                            @click="showShippingAddress(user)"
+                            class="btn btn-warning btn-sm me-2" 
+                            data-bs-toggle="modal"
+                            data-bs-target="#shippingAddressModal"
+                            title="Detalii adresa livrare"
+                        >
+                            <i class="bi bi-pencil"></i>
+                            Detalii adresa livrare
+                        </button>
 
-                    <button 
-                        @click="showShippingAddress(user)"
-                        class="btn btn-warning btn-sm me-2" 
-                        data-bs-toggle="modal"
-                        data-bs-target="#shippingAddressModal"
-                        title="Detalii adresa livrare"
-                    >
-                        <i class="bi bi-pencil"></i>
-                        Detalii adresa livrare
-                    </button>
+                        <button 
+                            @click="showBillingAddress(user)"
+                            class="btn btn-warning btn-sm me-2" 
+                            data-bs-toggle="modal"
+                            data-bs-target="#billingAddressModal"
+                            title="Detalii adresa facturare"
+                        >
+                            <i class="bi bi-pencil"></i>
+                            Detalii adresa facturare
+                        </button>
 
-                    <button 
-                        @click="showBillingAddress(user)"
-                        class="btn btn-warning btn-sm me-2" 
-                        data-bs-toggle="modal"
-                        data-bs-target="#billingAddressModal"
-                        title="Detalii adresa facturare"
-                    >
-                        <i class="bi bi-pencil"></i>
-                        Detalii adresa facturare
-                    </button>
-
-                    <delete-user :deletelink="'<?= BASE_URL ?>api/users/delete?id=' + user.id" @show-users="showUsers"></delete-user>
-                    <!--
-                    <button class="btn btn-danger btn-sm" @click="deleteUser(user.id)" title="Șterge utilizatorul">
-                        <i class="bi bi-trash"></i>
-                        Sterge
-                    </button>
-                    -->
-                </td> 
-                
-            </tr>
-        </tbody>
-    </table>
+                        <delete-user :deletelink="'<?= BASE_URL ?>api/users/delete?id=' + user.id" @show-users="showUsers"></delete-user>
+                        <!--
+                        <button class="btn btn-danger btn-sm" @click="deleteUser(user.id)" title="Șterge utilizatorul">
+                            <i class="bi bi-trash"></i>
+                            Sterge
+                        </button>
+                        -->
+                    </td> 
+                    
+                </tr>
+            </tbody>
+        </table>
+    </div>
 
     <!-- Componenta EditUser -->
     <edit-user 
@@ -258,6 +262,7 @@ ob_start();
             const perPages = ref([2, 10, 15, 20]);
             const currentPage = ref(1);
             const totalPages = ref(1);
+            const loading = ref(true);
             const filters = reactive({
                 search: '',
                 per_page: 5
@@ -276,6 +281,7 @@ ob_start();
                     users.value = response.data.users;
                     totalusers.value = response.data.total_users;
                     totalPages.value = response.data.total_pages;
+                    loading.value = false;
 
                 })
                 .catch(error => {
@@ -400,7 +406,8 @@ ob_start();
                 currentPage,
                 totalPages,
                 goToPage,
-                filters
+                filters,
+                loading
             };
         }
     });                     

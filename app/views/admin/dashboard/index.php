@@ -3,15 +3,28 @@ $title = 'Dashboard';
 ob_start();
 ?>
 
+<script src="<?= BASE_URL ?>frontend/js/components/TotalOrder.js"></script>
+
 <div id="app">
 
     <h1> {{ title }} </h1>
+
+    <total-order :orderlink="'<?= BASE_URL ?>api/order/dashboard'"></total-order>
 
     <div v-if="loading">
         <h1> Se incarca datele ... </h1>
     </div>
     <div v-else>
-        <h2> Total comenzi: {{totalOrders}} </h2>
+
+        <select v-model="days" class="form-select">
+            <option value="">Toata perioada</option>
+            <option value="1">24 de ore</option>
+            <option value="7">o saptamana</option>
+            <option value="30">o luna</option>
+            <option value="365">un an</option>            
+        </select>
+
+        
         <h2> Valoare totala comenzi: {{valueOrders}} lei </h2>
     </div>
 
@@ -21,17 +34,21 @@ ob_start();
     const { createApp, ref, computed, onMounted, reactive } = Vue;
 
     const app = createApp({
+
+        components: {
+            'total-order': TotalOrder,
+        },
+
         setup() {
             const title = ref('Dashboard')
             const loading = ref(true)
-            const totalOrders = ref('')
             const valueOrders = ref('')
+            const days = ref('')
 
             const showOrders = () => {
                          
                 axios.get('<?= BASE_URL ?>api/order/dashboard')
                     .then(response => {
-                        totalOrders.value = response.data.total_order
                         valueOrders.value = response.data.value_order
 
                         loading.value = false
@@ -44,9 +61,9 @@ ob_start();
 
             return{
                 title,
-                totalOrders,
                 valueOrders,
-                loading
+                loading,
+                days
             }
         }              
 

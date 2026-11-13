@@ -11,6 +11,7 @@ ob_start();
 <script src="<?= BASE_URL ?>frontend/js/components/ProductDetail.js"></script>
 <script src="<?= BASE_URL ?>frontend/js/components/ImportProduct1.js"></script>
 
+
 <style>
 .editing-price {
     background-color: #fff3cd !important;
@@ -118,6 +119,11 @@ ob_start();
     <product-detail :product="selectedProduct">
     </product-detail>
 
+    <div v-if="loading">
+        <h1> Se incarca datele ... </h1>
+    </div>
+    <div v-else>
+
     <table v-if="showTableData" class="table table-striped table-hover table-bordered">
         <thead class="table-light">
             <tr>
@@ -133,6 +139,7 @@ ob_start();
                 <th>Acțiuni</th>
             </tr>
         </thead>
+        
         <tbody>
             <tr v-for="product in products" :key="product.id">
                 <td>{{ product.id }}</td>
@@ -203,6 +210,8 @@ ob_start();
             </tr>
         </tbody>
     </table>
+    </div>
+    
 
     <!-- Componenta EditProduct -->
     <edit-product 
@@ -352,6 +361,8 @@ ob_start();
            'search-product': SearchProduct,
            'product-detail': ProductDetail,
            'import-product1': ImportProduct1,
+           
+
         },
 
         setup() {
@@ -366,6 +377,7 @@ ob_start();
             const perPages = ref([10, 15, 20]);
             const currentPage = ref(1);
             const totalPages = ref(1);
+            const loading = ref(true);
             const product = reactive({
                 id:'',
             });
@@ -401,6 +413,7 @@ ob_start();
                     products.value = response.data.products;
                     totalproducts.value = response.data.total_products;
                     totalPages.value = response.data.total_pages || 1;
+                    loading.value = false;
                 })
                 .catch(error => {
                     console.error('API Error:', error);
@@ -571,6 +584,7 @@ ob_start();
                 totalPages,
                 goToPage,
                 messageNotification,
+                loading
 
             };
         }

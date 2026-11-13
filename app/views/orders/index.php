@@ -6,12 +6,12 @@ ob_start();
 
 
 <script src="<?= BASE_URL ?>frontend/js/components/Order7Detail.js"></script>
+<script src="<?= BASE_URL ?>frontend/js/components/TotalOrder.js"></script>
+
 
 
 <div id="app" class="container">
-    <h1>Orders 
-        <span class="badge bg-secondary" v-if="orders.length">{{ totalorders }}</span>
-    </h1>
+   <total-order :orderlink="'<?= BASE_URL ?>api/order/dashboard'"></total-order>
 
     <div class="d-flex align-items-center gap-3 mb-3">
         <a href="/export/orders" class="btn btn-success position-relative" style="top: -7px;">
@@ -59,124 +59,128 @@ ob_start();
                    :marks="marks">
     </order7-detail>
 
-    <table class="table table-striped table-hover table-bordered">
-        <thead class="table-light">
-            <tr>
-                <th
-                    @click="sortOrder('id')"
-                    style="cursor: pointer;"
-                    title="Click pentru sortare dupa ID"
-                >
-                    ID
-                </th>
-                <th
-                    @click="sortOrder('user_id')"
-                    style="cursor: pointer;"
-                    title="Click pentru sortare dupa username"
-                >
-                    User 
-                </th>
-                <th
-                    @click="sortOrder('status')"
-                    style="cursor: pointer;"
-                    title="Click pentru sortare dupa status"
-                >
-                    Status
-                </th>
-                <th
-                    @click="sortOrder('created_at')"
-                    style="cursor: pointer;"
-                    title="Click pentru sortare dupa data"
-                >
-                    Data
-                </th>
-                <th 
-                    @click="sortOrder('total_order')"
-                    style="cursor: pointer;"
-                    title="Click pentru sortare dupa total order"
-                >
-                    Total order
-                </th>
-                <th>
-                    Actiuni
-                </th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr v-for="order in orders" :key="order.id">
-                <td>
-                    {{ order.id }}
-                </td>
-                <td>
-                    {{ order.user_email }}
-                </td>
-                <td>
-                    <span v-if="editingStatusId !== order.id" @dblclick="startEditStatus(order)">
-                        {{ order.status }}
-                    </span>
-                    <div v-else class="d-flex align-items-center">
-                        <select 
-                            class="form-select form-select-sm me-2" 
-                            v-model="editingStatus"
-                            @keyup.enter="saveStatus(order)"
-                            @keyup.escape="cancelEditStatus()"
-                        >
-                            <option v-for="status in allStatuses" :key="status" :value="status">
-                                {{ status }}
-                            </option>
-                        </select>
-                        <button @click="saveStatus(order)" class="btn btn-success btn-sm me-1" title="Salvează status">
-                            <i class="bi bi-check-lg"></i>
-                        </button>
-                        <button @click="cancelEditStatus()" class="btn btn-secondary btn-sm" title="Anulează">
-                            <i class="bi bi-x-lg"></i>
-                        </button>
-                    </div>
-                </td>
-                <td>
-                    {{ order.created_at }}
-                </td> 
-                <td>
-                    {{ order.total_order }}
-                </td> 
-
-                <td>   
-
-                        <!-- Buton pentru deschidere modal -->
-                    
-                    <button 
-                        @click="showOrderDetails(order)" 
-                        class="btn btn-warning btn-sm me-2" 
-                        data-bs-toggle="modal" 
-                        data-bs-target="#order7DetailModal" 
-                        title="Detalii comanda"
+    <div v-if="loading">
+        <h1> Se incarca datele ... </h1>
+    </div>
+    <div v-else>
+        <table class="table table-striped table-hover table-bordered">
+            <thead class="table-light">
+                <tr>
+                    <th
+                        @click="sortOrder('id')"
+                        style="cursor: pointer;"
+                        title="Click pentru sortare dupa ID"
                     >
-                        <i class="bi bi-pencil"></i>
-                        Detalii comanda
-                    </button>
+                        ID
+                    </th>
+                    <th
+                        @click="sortOrder('user_id')"
+                        style="cursor: pointer;"
+                        title="Click pentru sortare dupa username"
+                    >
+                        User 
+                    </th>
+                    <th
+                        @click="sortOrder('status')"
+                        style="cursor: pointer;"
+                        title="Click pentru sortare dupa status"
+                    >
+                        Status
+                    </th>
+                    <th
+                        @click="sortOrder('created_at')"
+                        style="cursor: pointer;"
+                        title="Click pentru sortare dupa data"
+                    >
+                        Data
+                    </th>
+                    <th 
+                        @click="sortOrder('total_order')"
+                        style="cursor: pointer;"
+                        title="Click pentru sortare dupa total order"
+                    >
+                        Total order
+                    </th>
+                    <th>
+                        Actiuni
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="order in orders" :key="order.id">
+                    <td>
+                        {{ order.id }}
+                    </td>
+                    <td>
+                        {{ order.user_email }}
+                    </td>
+                    <td>
+                        <span v-if="editingStatusId !== order.id" @dblclick="startEditStatus(order)">
+                            {{ order.status }}
+                        </span>
+                        <div v-else class="d-flex align-items-center">
+                            <select 
+                                class="form-select form-select-sm me-2" 
+                                v-model="editingStatus"
+                                @keyup.enter="saveStatus(order)"
+                                @keyup.escape="cancelEditStatus()"
+                            >
+                                <option v-for="status in allStatuses" :key="status" :value="status">
+                                    {{ status }}
+                                </option>
+                            </select>
+                            <button @click="saveStatus(order)" class="btn btn-success btn-sm me-1" title="Salvează status">
+                                <i class="bi bi-check-lg"></i>
+                            </button>
+                            <button @click="cancelEditStatus()" class="btn btn-secondary btn-sm" title="Anulează">
+                                <i class="bi bi-x-lg"></i>
+                            </button>
+                        </div>
+                    </td>
+                    <td>
+                        {{ order.created_at }}
+                    </td> 
+                    <td>
+                        {{ order.total_order }}
+                    </td> 
 
-                    <!-- Editeaza comanda -->
+                    <td>   
 
-                    <a :href="'<?= BASE_URL ?>/orders/edit?id=' + order.id"
-                    class="btn btn-primary mx-2">
-                        Editeaza
-                    </a>
+                            <!-- Buton pentru deschidere modal -->
+                        
+                        <button 
+                            @click="showOrderDetails(order)" 
+                            class="btn btn-warning btn-sm me-2" 
+                            data-bs-toggle="modal" 
+                            data-bs-target="#order7DetailModal" 
+                            title="Detalii comanda"
+                        >
+                            <i class="bi bi-pencil"></i>
+                            Detalii comanda
+                        </button>
 
-                    <a :href="'<?= BASE_URL ?>orders/download-invoice?id=' + order.id"
-                    class="btn btn-primary mx-2">
-                        Descarca factura
-                    </a>
+                        <!-- Editeaza comanda -->
 
-                    <button class="btn btn-danger btn-sm" type="button" 
-                        @click="deleteOrder(order.id)"
-                        v-if="order.total_order==0"
-                        >Sterge</button>                   
-                </td>
-                
-            </tr>
-        </tbody>
-    </table>
+                        <a :href="'<?= BASE_URL ?>/orders/edit?id=' + order.id"
+                        class="btn btn-primary mx-2">
+                            Editeaza
+                        </a>
 
+                        <a :href="'<?= BASE_URL ?>orders/download-invoice?id=' + order.id"
+                        class="btn btn-primary mx-2">
+                            Descarca factura
+                        </a>
+
+                        <button class="btn btn-danger btn-sm" type="button" 
+                            @click="deleteOrder(order.id)"
+                            v-if="order.total_order==0"
+                            >Sterge</button>                   
+                    </td>
+                    
+                </tr>
+            </tbody>
+        </table>
+    </div>
     <!-- Paginare -->
 
 
@@ -272,6 +276,11 @@ ob_start();
 <script>
     const { createApp, ref, computed, onMounted, reactive } = Vue;
     const app = createApp({    
+
+        components: {
+            'total-order': TotalOrder,
+        },
+
         setup() {
            
             const orders = ref([]);
@@ -280,6 +289,7 @@ ob_start();
             const perPages = ref([5, 7, 10, 15, 20]);
             const currentPage = ref(1);
             const totalPages = ref(1);
+            const loading = ref(true);
             const filters = ref({
                 status: '',
                 client: '',
@@ -336,6 +346,7 @@ ob_start();
                     totalorders.value = response.data.total_orders || 0;
                     currentPage.value = response.data.current_page || 1;
                     totalPages.value = response.data.total_pages || 1;
+                    loading.value = false;
 
                     
                     console.log('Total Pages din .then (response:', totalPages.value);
@@ -531,6 +542,7 @@ ob_start();
                 marks,
                 deleteOrder,
                 clientsFilters,
+                loading
             };
         }
     });   

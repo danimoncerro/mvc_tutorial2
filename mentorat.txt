@@ -350,11 +350,13 @@ Sa creem un deashboard pentru administrator in care sa se afiseze urmatoarele:
 
 Tema:
   De adaugat pe toate paginile de la administrator un loading in zona unde se incarca tabelele cu date. (products, categories, users, All orders)
+  De pust total order intr-o componenta pe care sa o putem folosi si in meniul All Orders
+  
+  - sa avem un dashboard mai complex cu grafice / mai multe date;
+  - sa adaugam o taxa de livrare in functie de valoarea comenzii;
+  - de pus mai multe informatii in emailul de comenzi
 
-
-
-
-
+  
 
 
 

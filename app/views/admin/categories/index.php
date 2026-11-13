@@ -42,64 +42,69 @@ ob_start();
     <category-detail :category="selectedCategory">
     </category-detail>
 
-    <table v-if="showTableData" class="table table-striped table-hover table-bordered">
-        <thead class="table-light">
-            <tr>
-                <th>ID</th>
-                <th>
-                    Nume 
-                </th>
-                <th>
-                    Descriere
-                </th>
-                <th>
-                    Nr. produse
-                </th>
-                <th>Acțiuni</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr v-for="category in categories" :key="category.id">
-                <td>{{ category.id }}</td>
-                <td 
-                    class="category-name-cell"
-                    @mouseenter="hoveredCategoryName = category.name"
-                    @mouseleave="hoveredCategoryName = ''"
-                    @click="hideTable(category)"
-                    style="cursor: pointer;"
-                >
-                    {{ category.name }}
-                </td>
-                <td>
-                    {{ category.description }}
-                </td>
-                <td>
-                    {{ category.nr_product}}
-                </td>
-                <td>
-                    <button class="btn btn-warning btn-sm me-2"
-                    data-bs-toggle="modal" 
-                    data-bs-target="#editCategoryModal"  
-                    @click="editCategory(category)" title="Editează categoria">
-                        <i class="bi bi-pencil"></i>
-                        Editează
-                    </button>
-                    <button 
-                        @click="showCategoryDetails(category)" 
-                        class="btn btn-warning btn-sm me-2" 
-                        data-bs-toggle="modal" 
-                        data-bs-target="#categoryDetail" 
-                        title="Detalii categorie"
+    <div v-if="loading">
+        <h1> Se incarca datele ... </h1>
+    </div>
+    <div v-else>
+        <table v-if="showTableData" class="table table-striped table-hover table-bordered">
+            <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>
+                        Nume 
+                    </th>
+                    <th>
+                        Descriere
+                    </th>
+                    <th>
+                        Nr. produse
+                    </th>
+                    <th>Acțiuni</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="category in categories" :key="category.id">
+                    <td>{{ category.id }}</td>
+                    <td 
+                        class="category-name-cell"
+                        @mouseenter="hoveredCategoryName = category.name"
+                        @mouseleave="hoveredCategoryName = ''"
+                        @click="hideTable(category)"
+                        style="cursor: pointer;"
                     >
-                        <i class="bi bi-pencil"></i>
-                        Detalii categorie
-                    </button>
+                        {{ category.name }}
+                    </td>
+                    <td>
+                        {{ category.description }}
+                    </td>
+                    <td>
+                        {{ category.nr_product}}
+                    </td>
+                    <td>
+                        <button class="btn btn-warning btn-sm me-2"
+                        data-bs-toggle="modal" 
+                        data-bs-target="#editCategoryModal"  
+                        @click="editCategory(category)" title="Editează categoria">
+                            <i class="bi bi-pencil"></i>
+                            Editează
+                        </button>
+                        <button 
+                            @click="showCategoryDetails(category)" 
+                            class="btn btn-warning btn-sm me-2" 
+                            data-bs-toggle="modal" 
+                            data-bs-target="#categoryDetail" 
+                            title="Detalii categorie"
+                        >
+                            <i class="bi bi-pencil"></i>
+                            Detalii categorie
+                        </button>
 
-                    <delete-category :deletelink="'<?= BASE_URL ?>api/categories/delete?id=' + category.id" @show-categories="showCategories"></delete-category>
-                </td>
-            </tr>
-        </tbody>
-    </table>
+                        <delete-category :deletelink="'<?= BASE_URL ?>api/categories/delete?id=' + category.id" @show-categories="showCategories"></delete-category>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
 
     <!-- Componenta EditCategory -->
     <edit-category 
@@ -227,6 +232,7 @@ ob_start();
             const perPages = ref([10, 15, 20]);
             const currentPage = ref(1);
             const totalPages = ref(1);
+            const loading = ref(true);
             const filters = reactive({
                 search: '',
                 per_page: 5
@@ -263,6 +269,7 @@ ob_start();
                     categories.value = response.data.categories;
                     totalcategories.value = response.data.total_categories;
                     totalPages.value = response.data.total_pages;
+                    loading.value = false;
                 })
                 .catch(error => {
                     console.error('API Error:', error);
@@ -338,7 +345,8 @@ ob_start();
                 currentPage,
                 totalPages,
                 goToPage,
-                filters
+                filters,
+                loading
 
             };
         }
