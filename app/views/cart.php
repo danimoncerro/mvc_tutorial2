@@ -51,6 +51,15 @@ ob_start();
             </tbody>
         </table>
 
+        
+        <h1>Taxa de livrare: 
+            
+            <span v-if="totalCart<100">{{shippingFee}} lei </span>
+            <span v-else>Livrare gratuita</span>
+        
+        
+        </h1>
+
         <h2>Selecteaza adresa de livrare si cea de facturare</h2>
         <select v-model="selectedShippingAddress">
             <option value="">Selecteaza adresa de livrare</option>
@@ -79,7 +88,7 @@ ob_start();
 
 
         <div class="text-end">
-            <h4>Total: {{ totalCart }} RON</h4>
+            <h4>Total: {{ totalCartShipping }} RON</h4>
         </div>
     </div>
     <!-- Mesaj dacă coșul este gol -->
@@ -112,6 +121,8 @@ ob_start();
             const currentUserId = <?= isset($_SESSION['user']['id']) ? $_SESSION['user']['id'] : 'null' ?>;
             const selectedShippingAddress = ref('');
             const selectedBillingAddress = ref('');
+            const shippingFee = ref(20);
+            
 
 
             const getAddresses = () => {
@@ -233,8 +244,20 @@ ob_start();
                 cart.value.forEach(item => {
                     total += item.product_price * item.quantity;
                 });
+                
                 return total.toFixed(2);
             });
+
+            const totalCartShipping = computed(() => {
+                let total = 0;
+                if ( totalCart.value<100 ){
+                    total = parseInt(totalCart.value) + parseInt(shippingFee.value)
+                }
+                else {
+                    total = parseInt(totalCart.value)
+                }
+                return total
+            })
 
             onMounted(() => {
                 getCart();
@@ -256,7 +279,9 @@ ob_start();
                 billingAddresses,
                 selectedShippingAddress,
                 selectedBillingAddress,
-                getCart 
+                getCart,
+                shippingFee,
+                totalCartShipping
                 
             };
         }
