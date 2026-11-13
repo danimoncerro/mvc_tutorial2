@@ -193,14 +193,15 @@ class Order
 
     public function create($data)
     {
-        $stmt = $this->db->prepare("INSERT INTO orders (user_id, status, total_order, shipping_address, billing_address) 
-        VALUES (:user_id, :status, :total_order, :shipping_address, :billing_address)");
+        $stmt = $this->db->prepare("INSERT INTO orders (user_id, status, total_order, shipping_address, billing_address, shipping_fee) 
+        VALUES (:user_id, :status, :total_order, :shipping_address, :billing_address, :shipping_fee)");
         $stmt->execute([
             'user_id' => $data['user_id'],
             'status' => $data['status'],
             'total_order' => $data['total_order'],
             'shipping_address' => $data['shipping_address'],
             'billing_address' => $data['billing_address'],
+            'shipping_fee' => $data['shipping_fee'],
         ]);
 
         return $this->db->lastInsertId();

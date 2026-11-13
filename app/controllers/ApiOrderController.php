@@ -32,6 +32,13 @@ class ApiOrderController
                 $price = $cartItem['price'] ?? 0;
                 $total += $price * $cartItem['quantity'];
             }
+
+            $shippingFee = 0;
+            if ($total < 100){
+                $shippingFee = 20;
+            }
+
+
             $userId = $_SESSION['user']['id' ] ?? null;
             // Creează comanda
             $orderId = $orderModel->create([
@@ -40,6 +47,7 @@ class ApiOrderController
                 'status'  => 'pending',
                 'shipping_address' => $data['shippingAddress'],
                 'billing_address' => $data['billingAddress'],
+                'shipping_fee' => $shippingFee,
 
             ]);
 

@@ -250,11 +250,9 @@ ob_start();
 
             const totalCartShipping = computed(() => {
                 let total = 0;
+                total = parseInt(totalCart.value)
                 if ( totalCart.value<100 ){
-                    total = parseInt(totalCart.value) + parseInt(shippingFee.value)
-                }
-                else {
-                    total = parseInt(totalCart.value)
+                    total += parseInt(shippingFee.value)
                 }
                 return total
             })
