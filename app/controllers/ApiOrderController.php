@@ -330,9 +330,15 @@ class ApiOrderController
 
     public function dashboard()
     {
+        ///$days = $_GET['days'] ?? null;
+        $days = null;
+        if (isset($_GET['days']) && $_GET['days'] <> ''){
+            $days = $_GET['days'];
+        }
         $orderModel = new Order();
-        $totalOrder = $orderModel->countAll();
-        $valueOrder = $orderModel->sumAll();
+        $totalOrder = $orderModel->countAll(null, $days);
+        $valueOrder = $orderModel->sumAll(null, $days);
+        
 
 
         echo json_encode([

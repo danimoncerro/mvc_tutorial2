@@ -81,32 +81,65 @@ class Order
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function countAll($status = null)
+    public function countAll($status = null, $days = null)
     {
         $sql = "SELECT COUNT(*) as total FROM orders WHERE 1=1";
         
         if (!is_null($status)){
             $sql .= " AND status = :status";
         }
-        
+
+        if (!is_null($days)){
+            $sql .= " AND created_at > NOW() - INTERVAL :days day";
+        }
+
         $stmt = $this->db->prepare($sql);
         
-        if (!is_null($status)){
-            $stmt->execute(['status' => $status]);
-        } else {
-            $stmt->execute();
+       // if (!is_null($status)){
+       //     $stmt->execute(['status' => $status]);
+       // } else {
+       //     $stmt->execute();
+       // }
+
+        if (!is_null($status)) {
+            $stmt->bindValue(':status', $status, PDO::PARAM_STR);
+        }
+       
+        if (!is_null($days)) {
+            $stmt->bindValue(':days', $days, PDO::PARAM_INT);
         }
         
+        $stmt->execute();
+
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
         return (int)$result['total'];  // ← RETURNEAZĂ NUMĂR
     } 
 
-    public function sumAll()
+    public function sumAll($status = null, $days = null)
     {
 
         $sql = "SELECT SUM(total_order) as total FROM orders WHERE 1=1";
+
+        if (!is_null($status)){
+            $sql .= " AND status = :status";
+        }
+
+        if (!is_null($days)){
+            $sql .= " AND created_at > NOW() - INTERVAL :days day";
+        }
+        
         $stmt = $this->db->prepare($sql);
+
+        if (!is_null($status)) {
+            $stmt->bindValue(':status', $status, PDO::PARAM_STR);
+        }
+       
+        if (!is_null($days)) {
+            $stmt->bindValue(':days', $days, PDO::PARAM_INT);
+        }
+
         $stmt->execute();
+
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
         return (int)$result['total'];
 

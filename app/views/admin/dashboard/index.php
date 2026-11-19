@@ -24,14 +24,14 @@ ob_start();
             <option value="365">un an</option>            
         </select>
 
-        
-        <h2> Valoare totala comenzi: {{valueOrders}} lei </h2>
+        <h2>Total orders: {{ totalOrders }}</h2>
+        <h2> Valoare totala comenzi: {{ valueOrders }} lei </h2>
     </div>
 
 </div>
 
 <script>
-    const { createApp, ref, computed, onMounted, reactive } = Vue;
+    const { createApp, ref, computed, onMounted, reactive, watch } = Vue;
 
     const app = createApp({
 
@@ -44,16 +44,24 @@ ob_start();
             const loading = ref(true)
             const valueOrders = ref('')
             const days = ref('')
+            const totalOrders = ref('')
 
-            const showOrders = () => {
+            const showOrders = (d='') => {
                          
-                axios.get('<?= BASE_URL ?>api/order/dashboard')
+                axios.get('<?= BASE_URL ?>api/order/dashboard?days=' + d)
                     .then(response => {
                         valueOrders.value = response.data.value_order
+                        totalOrders.value = response.data.total_order
 
                         loading.value = false
                     })
             }
+ 
+            watch(days, () => {
+                console.log("days:" + days.value)
+
+                showOrders(days.value)
+            })
 
             onMounted(() => {
                 showOrders()
@@ -63,7 +71,8 @@ ob_start();
                 title,
                 valueOrders,
                 loading,
-                days
+                days,
+                totalOrders,
             }
         }              
 
