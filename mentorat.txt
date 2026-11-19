@@ -356,6 +356,12 @@ Tema:
   - sa adaugam o taxa de livrare in functie de valoarea comenzii;
   - de pus mai multe informatii in emailul de comenzi
 
+
+Tema 13.11.2026
+
+- sa se adauge si taxa de livrare la valoare comanda si in popup si in tabelul de comenzi;
+
+
   
 
 

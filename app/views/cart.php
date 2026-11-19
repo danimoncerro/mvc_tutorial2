@@ -249,12 +249,11 @@ ob_start();
             });
 
             const totalCartShipping = computed(() => {
-                let total = 0;
-                total = parseInt(totalCart.value)
-                if ( totalCart.value<100 ){
-                    total += parseInt(shippingFee.value)
+                let total = parseFloat(totalCart.value);
+                if (totalCart.value < 100) {
+                    total += parseFloat(shippingFee.value);
                 }
-                return total
+                return total.toFixed(2);
             })
 
             onMounted(() => {

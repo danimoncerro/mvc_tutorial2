@@ -143,7 +143,7 @@ const Order7Detail = {
                                                     <td>
                                                         <strong>{{ orderItem.product_name }}</strong>
                                                     </td>
-                                                    <td class="text-end">{{ orderItem.product_price_db }} lei</td>
+                                                    <td class="text-end">{{ parseFloat(orderItem.price).toFixed(2) }} lei</td>
                                                     <td class="text-center">
                                                         <span class="badge bg-secondary">{{ orderItem.qty }}</span>
                                                     </td>
@@ -155,6 +155,14 @@ const Order7Detail = {
                                                     <td colspan="4" class="text-center text-muted py-4">
                                                         <i class="bi bi-inbox fs-2 d-block mb-2"></i>
                                                         Nu există produse în această comandă
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td> <strong> Taxa de livrare </strong></td>
+                                                    <td class="text-end"> lei</td>
+                                                    <td class="text-center"> <span class="badge bg-secondary"> 1 </span></td>
+                                                    <td class="text-end">
+                                                        <strong> {{ order.shipping_fee.toFixed(2) }} lei </strong>
                                                     </td>
                                                 </tr>
                                             </tbody>

@@ -29,21 +29,24 @@ class ApiOrderController
             $total = 0;
             foreach ($sessionCart as $cartItem) {
                 // Preia prețul produsului din baza de date
-                $price = $cartItem['price'] ?? 0;
+                $price = (float)($cartItem['price'] ?? 0);
                 $total += $price * $cartItem['quantity'];
             }
+            
+            $total = round($total, 2);
 
             $shippingFee = 0;
             if ($total < 100){
                 $shippingFee = 20;
             }
 
+            $totalWithShipping = $total + $shippingFee;
 
             $userId = $_SESSION['user']['id' ] ?? null;
             // Creează comanda
             $orderId = $orderModel->create([
                 'user_id' => $userId, // Poate fi null pentru utilizatori neautentificați
-                'total_order'   => $total,
+                'total_order'   => $totalWithShipping,
                 'status'  => 'pending',
                 'shipping_address' => $data['shippingAddress'],
                 'billing_address' => $data['billingAddress'],
@@ -54,8 +57,8 @@ class ApiOrderController
             // Creează itemii comenzii
             foreach ($sessionCart as $cartItem) {
                 // Preia prețul produsului din baza de date
-             
-                $price = $cartItem['price'] ?? 0;
+                $price = (float)($cartItem['price'] ?? 0);
+                $price = round($price, 2);
 
                 $orderItemModel->create([
                     'order_id'   => $orderId,
