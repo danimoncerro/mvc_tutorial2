@@ -3,6 +3,8 @@ require_once APP_ROOT . '/config/database.php';
 require_once APP_ROOT . '/app/models/OrderItem.php';
 require_once APP_ROOT . '/app/models/Order.php';
 require_once APP_ROOT . '/app/models/User.php';
+require_once APP_ROOT . '/app/models/Product.php';
+
 use PHPMailer\PHPMailer\Exception;
 use PHPMailer\PHPMailer\PHPMailer;
 
@@ -55,6 +57,11 @@ class ApiOrderController
             ]);
 
             // Creează itemii comenzii
+
+            $sessionCartMessage = '<table border="1"> 
+                <tr><th>Denumire produs</th><th>cantitate</th></tr>
+            ';
+            $productModel = new Product;
             foreach ($sessionCart as $cartItem) {
                 // Preia prețul produsului din baza de date
                 $price = (float)($cartItem['price'] ?? 0);
@@ -66,13 +73,18 @@ class ApiOrderController
                     'qty'        => $cartItem['quantity'],
                     'price'      => $price,
                 ]);
+
+                $product = $productModel->find($cartItem['product_id']);
+                $sessionCartMessage .= '<tr><td>' . $product['name'] . '</td><td>' . $cartItem['quantity'] . ' buc</td></tr> ';
             }
+            $sessionCartMessage .= '</table>';
+
             
             // Golește coșul după creare comandă
             unset($_SESSION['cart']);
             $userModel = new User();
             $user = $userModel->find($userId);
-            $this->trimiteEmailComandaNoua($orderId, $user['email']);
+            $this->trimiteEmailComandaNoua($orderId, $user['email'], $sessionCartMessage);
 
             echo json_encode(['success' => true, 'order_id' => $orderId]);
 
@@ -83,11 +95,13 @@ class ApiOrderController
         }
     }
 
-    protected function trimiteEmailComandaNoua($orderId, $email)
+    protected function trimiteEmailComandaNoua($orderId, $email, $sessionCartMessage = '')
     {
         $to = $email;
         $subject = 'Comanda' . $orderId . ' a fost plasata cu succes';
-        $message = 'Salut! Comanda ta cu numarul' . $orderId . 'a fost plasata cu succes!';
+
+        $message = '<h1> Salut! </h1> <h3> Comanda ta cu numarul ' . $orderId . ' a fost plasata cu succes!</h3>';
+        $message .= $sessionCartMessage;
 
         $mailHost = getenv('MAIL_HOST') ?: 'smtp.gmail.com';
         $mailPort = (int) (getenv('MAIL_PORT') ?: 587);
@@ -101,6 +115,7 @@ class ApiOrderController
 
         try {
             $mailer->CharSet = 'UTF-8';
+            $mailer->isHTML(true);
             $mailer->isSMTP();
             $mailer->Host = $mailHost;
             $mailer->SMTPAuth = true;
@@ -113,7 +128,7 @@ class ApiOrderController
             $mailer->addAddress($to);
             $mailer->Subject = $subject;
             $mailer->Body = $message;
-            $mailer->isHTML(false);
+            //$mailer->isHTML(false);
 
             $mailer->send();
         } catch (Exception $e) {

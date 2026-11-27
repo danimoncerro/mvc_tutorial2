@@ -349,7 +349,7 @@ Sa creem un deashboard pentru administrator in care sa se afiseze urmatoarele:
 
 
 Tema:
-  De adaugat pe toate paginile de la administrator un loading in zona unde se incarca tabelele cu date. (products, categories, users, All orders)
+  De adaugat pe toate paginile de la administrator un loading in zona unde se incarca tabelele cu date. (products, categories, users, All orders) (rezolvat)
   De pust total order intr-o componenta pe care sa o putem folosi si in meniul All Orders
   
   - sa avem un dashboard mai complex cu grafice / mai multe date; (partial)
@@ -359,7 +359,7 @@ Tema:
 
 Tema 13.11.2026
 
-- sa se adauge si taxa de livrare la valoare comanda si in popup si in tabelul de comenzi;
+- sa se adauge si taxa de livrare la valoare comanda si in popup si in tabelul de comenzi; (rezolvat)
 
 
   
