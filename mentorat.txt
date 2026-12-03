@@ -362,6 +362,15 @@ Tema 13.11.2026
 - sa se adauge si taxa de livrare la valoare comanda si in popup si in tabelul de comenzi; (rezolvat)
 
 
+03.12.2026
+
+https://vue-chartjs.org/guide/
+
+link chartjs pentru vue.js
+
+
+
+
   
 
 

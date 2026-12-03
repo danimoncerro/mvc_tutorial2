@@ -22,6 +22,20 @@ class DashboardController
 
     public function index()
     {
+        
+        $orders = [10, 35, 6, 33, 43, 24];
+        $chartData = [
+            'labels' => [
+                'Iulie',
+                'August',
+                'Septembrie',
+                'Octombrie',
+                'Noiembrie',
+                'Decembrie'
+            ],
+            'values' => $orders,  
+        ];
+
 
         require_once APP_ROOT . '/app/views/admin/dashboard/index.php';
     }

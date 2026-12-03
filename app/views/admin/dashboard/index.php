@@ -2,12 +2,26 @@
 $title = 'Dashboard';
 ob_start();
 ?>
-
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="<?= BASE_URL ?>frontend/js/components/TotalOrder.js"></script>
+
+<div>
+    <canvas id="myChart"
+        data-orders="<?= htmlspecialchars(
+            json_encode($chartData, JSON_THROW_ON_ERROR),
+            ENT_QUOTES,
+            'UTF-8'
+        ) ?>"
+    ></canvas>
+</div>
+
 
 <div id="app">
 
     <h1> {{ title }} </h1>
+
+
+    
 
     <total-order :orderlink="'<?= BASE_URL ?>api/order/dashboard'"></total-order>
 
@@ -31,6 +45,29 @@ ob_start();
 </div>
 
 <script>
+
+    const ctx = document.getElementById('myChart');
+    const orders = JSON.parse(ctx.dataset.orders);
+    
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+        labels: orders.labels,
+        datasets: [{
+            label: '# of Orders',
+            data: orders.values,
+            borderWidth: 1
+        }]
+        },
+        options: {
+        scales: {
+            y: {
+            beginAtZero: true
+            }
+        }
+        }
+    });
+
     const { createApp, ref, computed, onMounted, reactive, watch } = Vue;
 
     const app = createApp({
