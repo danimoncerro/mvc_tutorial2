@@ -274,9 +274,26 @@ class Order
         $stmt->execute(['id' => $id]);
     }
 
+    public function totalOrdersChart($startDate, $endDate)
+    {
+        $sql = 'SELECT COUNT(*) as nr FROM orders WHERE created_at > :startDate AND  created_at < :endDate';
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            'startDate' => $startDate,
+            'endDate' => $endDate
+        ]);  
+        $total = (int) $stmt->fetchColumn();
+
+        return $total;
+    }
+
+
+
     
 
 
 }
+
+
 
 

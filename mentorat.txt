@@ -368,6 +368,7 @@ https://vue-chartjs.org/guide/
 
 link chartjs pentru vue.js
 
+SELECT COUNT(*) as nr FROM `orders` WHERE created_at > '2026-10-01' AND  created_at < '2026-10-31';
 
 
 

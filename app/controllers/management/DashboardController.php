@@ -2,6 +2,8 @@
 
 //require_once APP_ROOT . '/app/models/Product.php';
 //require_once APP_ROOT . '/app/models/Category.php';
+require_once APP_ROOT . '/app/models/Order.php';
+
 
 class DashboardController
 {
@@ -23,7 +25,18 @@ class DashboardController
     public function index()
     {
         
-        $orders = [10, 35, 6, 33, 43, 24];
+        $orderModel = new Order();
+        
+        $orders = [
+            10, 
+            35, 
+            6, 
+            $orderModel->totalOrdersChart('2026-10-01', '2026-10-31'),  
+            $orderModel->totalOrdersChart('2026-11-01', '2026-11-30'), 
+            $orderModel->totalOrdersChart('2026-12-01', '2026-12-31'), 
+
+        ];
+
         $chartData = [
             'labels' => [
                 'Iulie',
@@ -35,6 +48,8 @@ class DashboardController
             ],
             'values' => $orders,  
         ];
+
+
 
 
         require_once APP_ROOT . '/app/views/admin/dashboard/index.php';
