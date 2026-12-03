@@ -354,7 +354,7 @@ Tema:
   
   - sa avem un dashboard mai complex cu grafice / mai multe date; (partial)
   - sa adaugam o taxa de livrare in functie de valoarea comenzii; (rezolvat)
-  - de pus mai multe informatii in emailul de comenzi 
+  - de pus mai multe informatii in emailul de comenzi (rezolvat)
 
 
 Tema 13.11.2026
