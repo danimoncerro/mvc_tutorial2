@@ -32,6 +32,8 @@ class DashboardController
 
         $orders = [];
 
+        $labels = [];
+
         for ($i = 0; $i < 6; $i++) {
             $month = strtotime("-$i months", $today);
 
@@ -40,24 +42,18 @@ class DashboardController
 
             $orders[] = $orderModel->totalOrdersChart($firstDay, $lastDay);
             
-            //echo "$firstDay - $lastDay  <br>";
+            $labels[] = date("F", $month);
 
         } 
         
         $orders = array_reverse($orders);
+        $labels = array_reverse($labels);
         //var_dump($orders);
        // exit;
        
 
         $chartData = [
-            'labels' => [
-                'Iulie',
-                'August',
-                'Septembrie',
-                'Octombrie',
-                'Noiembrie',
-                'Decembrie'
-            ],
+            'labels' => $labels,
             'values' => $orders,  
         ];
 
