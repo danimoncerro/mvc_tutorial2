@@ -26,16 +26,28 @@ class DashboardController
     {
         
         $orderModel = new Order();
-        
-        $orders = [
-            10, 
-            35, 
-            6, 
-            $orderModel->totalOrdersChart('2026-10-01', '2026-10-31'),  
-            $orderModel->totalOrdersChart('2026-11-01', '2026-11-30'), 
-            $orderModel->totalOrdersChart('2026-12-01', '2026-12-31'), 
 
-        ];
+        $today = time();
+
+
+        $orders = [];
+
+        for ($i = 0; $i < 6; $i++) {
+            $month = strtotime("-$i months", $today);
+
+            $firstDay = date("Y-m-01", $month);
+            $lastDay = date("Y-m-t", $month );
+
+            $orders[] = $orderModel->totalOrdersChart($firstDay, $lastDay);
+            
+            //echo "$firstDay - $lastDay  <br>";
+
+        } 
+        
+        $orders = array_reverse($orders);
+        //var_dump($orders);
+       // exit;
+       
 
         $chartData = [
             'labels' => [

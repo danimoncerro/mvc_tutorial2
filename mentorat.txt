@@ -366,10 +366,19 @@ Tema 13.11.2026
 
 https://vue-chartjs.org/guide/
 
+
 link chartjs pentru vue.js
 
 SELECT COUNT(*) as nr FROM `orders` WHERE created_at > '2026-10-01' AND  created_at < '2026-10-31';
 
+
+tema:
+
+Sa se i-a dinamic ultimele 6 luni. (sa nu fie harcodat)
+
+10 decembrie
+
+optional de rescris intr-un singur query
 
 
   
