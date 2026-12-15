@@ -30,7 +30,6 @@ ob_start();
     </div>
 
     <div v-else>
-
         <select v-model="days" class="form-select">
             <option value="">Toata perioada</option>
             <option value="1">24 de ore</option>
@@ -41,6 +40,45 @@ ob_start();
 
         <h2>Total orders: {{ totalOrders }}</h2>
         <h2> Valoare totala comenzi: {{ valueOrders }} lei </h2>
+        <h2>Topul celor mai vandute produse:</h2>
+        <select v-model="top" class="form-select" @change="topProducts">
+            <option value="">toate produsele</option>
+            <option value="3">top 3 produse</option>
+            <option value="10">top 10 produse</option>
+            <option value="100">top 100 produse</option>           
+        </select>
+        <br>
+        <table class="table table-striped table-hover table-bordered">
+            <thead class="table-light">
+                <tr>
+                    <th>
+                        Produs 
+                    </th>
+                    <th>
+                        Id produs
+                    </th>
+                    <th>Nr comenzi</th>
+                </tr>
+            </thead>
+        
+            <tbody>
+                <tr v-for="product in products" :key="product.id">
+                   
+                    <td 
+                        class="product-name-cell"
+                        @mouseenter="hoveredProductName = product.name"
+                        @mouseleave="hoveredProductName = ''"
+                        @click="hideTable(product)"
+                        style="cursor: pointer;"
+                    >
+                        {{ product.name }}
+                    </td>
+                    <td>{{ product.product_id }}</td>
+                    <td>{{ product.nr }}</td> 
+                </tr>
+            </tbody>
+        </table>
+
     </div>
 
 </div>
@@ -65,6 +103,9 @@ ob_start();
             const valueOrders = ref('')
             const days = ref('')
             const totalOrders = ref('')
+            const top = ref(10)
+            const products = ref('')
+        
 
             const showOrders = (d='') => {
                          
@@ -76,6 +117,17 @@ ob_start();
                         loading.value = false
                     })
             }
+
+            const topProducts = (p='') => {
+                axios.get('<?= BASE_URL ?>api/order/dashboard/top_products?top=' + top.value)
+                    .then(response => {
+                        products.value = response.data;
+                    })
+                    .catch(error => {
+                    console.error('API Error:', error);
+                });
+
+            }
  
             watch(days, () => {
                 console.log("days:" + days.value)
@@ -85,6 +137,7 @@ ob_start();
 
             onMounted(() => {
                 showOrders()
+                topProducts()
 
                 const ctx = document.getElementById('myChart');
                 const orders = JSON.parse(ctx.dataset.orders);
@@ -117,6 +170,9 @@ ob_start();
                 loading,
                 days,
                 totalOrders,
+                top,
+                topProducts,
+                products
             }
         }              
 

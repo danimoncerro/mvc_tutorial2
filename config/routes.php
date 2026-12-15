@@ -48,6 +48,8 @@ $router->get('vuecategories', 'CategoryController@vueindex');
 $router->post('api/orderitems/delete', 'OrderController@deleteOrderItem');
 $router->post('api/orderitems/update', 'ApiOrdercontroller@updateOrderItem');
 $router->get('api/order/dashboard', 'ApiOrdercontroller@dashboard');
+$router->get('api/order/dashboard/top_products', 'ApiOrdercontroller@topProducts');
+
 $router->get('api/orders/updatetotal', 'OrderController@updateTotal');
 $router->post('api/orders/delete', 'ApiOrderController@deleteOrder');
 $router->get('/produse', 'management/ProduseController@index');

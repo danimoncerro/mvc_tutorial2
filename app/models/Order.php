@@ -287,6 +287,26 @@ class Order
         return $total;
     }
 
+    public function topProducts($top=10)
+    {
+        $sql =  "SELECT p.name, oi.product_id, COUNT(1) as nr 
+                 FROM order_items oi
+                 join products p on p.id = oi.product_id
+                 WHERE 1 
+                 GROUP BY product_id 
+                 order by nr DESC 
+                 limit :top";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->bindvalue(':top', $top, PDO::PARAM_INT);
+
+        $stmt->execute();
+
+        $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        return $results;
+    }
+
 
 
     

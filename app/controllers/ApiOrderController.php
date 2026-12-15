@@ -362,4 +362,17 @@ class ApiOrderController
         ]);
 
     }
+
+    public function topProducts()
+    {
+        $top = 10;
+        if (isset($_GET['top']) && $_GET['top'] <> ''){
+            $top = $_GET['top'];
+        }
+        $orderModel = new Order();
+        $topProducts = $orderModel->topProducts($top);
+        
+        echo json_encode($topProducts);
+
+    }
 }
