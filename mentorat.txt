@@ -381,6 +381,37 @@ Sa se i-a dinamic ultimele 6 luni. (sa nu fie harcodat)
 optional de rescris intr-un singur query
 
 
+tema:
+
+de  muntat in onMounted partea de chart (poti apela la prietenul chatGpt);
+
+Top 10 produse comandate;
+
+SELECT product_id, COUNT(1) as nr FROM `order_items` WHERE 1 GROUP BY product_id
+
+SELECT product_id, COUNT(1) as nr FROM `order_items` WHERE 1 GROUP BY product_id order by nr DESC
+
+SELECT product_id, COUNT(1) as nr FROM `order_items` WHERE 1 GROUP BY product_id order by nr DESC limit 10;
+
+SELECT product_id, COUNT(1) as nr 
+FROM `order_items` oi
+join products p on p.id = oi.product_id
+WHERE 1 
+GROUP BY product_id 
+order by nr DESC 
+limit 10;
+
+
+SELECT p.name, oi.product_id, COUNT(1) as nr 
+FROM `order_items` oi
+join products p on p.id = oi.product_id
+WHERE 1 
+GROUP BY product_id 
+order by nr DESC 
+limit 10;
+
+ne auzim in 15 decembrie
+
   
 
 
